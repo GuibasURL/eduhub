@@ -1,0 +1,117 @@
+// Banco Acadêmico (container "Banco Acadêmico" no C4).
+// Só o Serviço Acadêmico acessa este banco (RN13).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Aluno {
+  id       String   @id @default(uuid())
+  nome     String
+  email    String   @unique // usado como destinatário no Serviço de Certificados
+  criadoEm DateTime @default(now()) @map("criado_em")
+
+  matriculas Matricula[]
+
+  @@map("alunos")
+}
+
+model Curso {
+  id           String   @id @default(uuid())
+  titulo       String
+  descricao    String
+  instrutor    String // nome do instrutor (sem login; autenticação fora do escopo)
+  cargaHoraria Int?     @map("carga_horaria")
+  criadoEm     DateTime @default(now()) @map("criado_em")
+
+  aulas      Aula[]
+  matriculas Matricula[]
+
+  @@map("cursos")
+}
+
+model Aula {
+  id      String @id @default(uuid())
+  cursoId String @map("curso_id")
+  titulo  String
+  ordem   Int
+
+  curso      Curso           @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+  conclusoes AulaConcluida[]
+
+  @@map("aulas")
+}
+
+model Matricula {
+  id                String   @id @default(uuid())
+  alunoId           String   @map("aluno_id")
+  cursoId           String   @map("curso_id")
+  codigoCertificado String?  @map("codigo_certificado") // preenchido quando o Certificados devolve o código
+  criadoEm          DateTime @default(now()) @map("criado_em")
+
+  aluno           Aluno           @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  curso           Curso           @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+  aulasConcluidas AulaConcluida[]
+  feedbacks       Feedback[]
+
+  // RN05: um aluno não pode ser matriculado duas vezes no mesmo curso
+  @@unique([alunoId, cursoId])
+  @@map("matriculas")
+}
+
+// Progresso: cada linha é uma aula concluída por uma matrícula (RN04 calcula o % a partir daqui)
+model AulaConcluida {
+  id          String   @id @default(uuid())
+  matriculaId String   @map("matricula_id")
+  aulaId      String   @map("aula_id")
+  concluidaEm DateTime @default(now()) @map("concluida_em")
+
+  matricula Matricula @relation(fields: [matriculaId], references: [id], onDelete: Cascade)
+  aula      Aula      @relation(fields: [aulaId], references: [id], onDelete: Cascade)
+
+  // A mesma aula só conta uma vez por matrícula
+  @@unique([matriculaId, aulaId])
+  @@map("aulas_concluidas")
+}
+
+model Feedback {
+  id          String   @id @default(uuid())
+  matriculaId String   @map("matricula_id") // RN06: só aluno matriculado avalia
+  nota        Int // RN02: 1 a 5 (validado na API)
+  comentario  String
+  criadoEm    DateTime @default(now()) @map("criado_em")
+
+  matricula Matricula @relation(fields: [matriculaId], references: [id], onDelete: Cascade)
+
+  @@map("feedbacks")
+}
+
+enum TipoPendencia {
+  PONTOS // chamada ao Serviço de Ranking (POST /api/v1/points)
+  CERTIFICADO // chamada ao Serviço de Certificados (POST /api/v1/certificates)
+}
+
+enum StatusPendencia {
+  PENDENTE
+  CONCLUIDA
+}
+
+// RN11: chamadas a Ranking/Certificados que falharam, reprocessadas a cada minuto
+model Pendencia {
+  id           String          @id @default(uuid())
+  tipo         TipoPendencia
+  payload      Json // corpo da requisição que será reenviada
+  status       StatusPendencia @default(PENDENTE)
+  tentativas   Int             @default(0)
+  ultimoErro   String?         @map("ultimo_erro")
+  criadoEm     DateTime        @default(now()) @map("criado_em")
+  atualizadoEm DateTime        @updatedAt @map("atualizado_em")
+
+  @@index([status])
+  @@map("pendencias")
+}

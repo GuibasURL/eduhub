@@ -1,0 +1,23 @@
+# Banco Acadêmico (PostgreSQL). Porta 5434 para não conflitar com
+# certificates-db (5433) e ranking-db (5435) dos outros serviços.
+services:
+  academico-db:
+    image: postgres:16-alpine
+    container_name: academico-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: academico
+      POSTGRES_PASSWORD: academico123
+      POSTGRES_DB: academico_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - academico_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academico -d academico_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  academico_pgdata:

@@ -1,6 +1,10 @@
 # Dependências
 node_modules/
 
+# Build do TypeScript e cliente gerado pelo Prisma (recriado com "npx prisma generate")
+dist/
+**/src/generated/
+
 # Bancos SQLite gerados localmente (cada serviço cria o seu)
 *.sqlite
 *.db
