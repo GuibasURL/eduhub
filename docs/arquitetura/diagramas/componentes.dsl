@@ -7,37 +7,37 @@ workspace "EduHub - N3 Componentes" "Nível 3: Componentes dos três serviços e
 
         eduhub = softwareSystem "EduHub" {
             web = container "Aplicação Web" "Interface para instrutores e alunos." "HTML + JavaScript" "WebApp"
-            dbCursos = container "Banco de Cursos" "Cursos, aulas, progresso, feedback e pendências." "A definir" "Database"
-            dbRanking = container "Banco de Ranking" "Pontos por usuário." "A definir" "Database"
-            dbCertificados = container "Banco de Certificados" "Certificados emitidos e códigos." "A definir" "Database"
+            dbCursos = container "Banco de Cursos" "Cursos, aulas, progresso, feedback e pendências." "PostgreSQL" "Database"
+            dbRanking = container "Banco de Ranking" "Pontos por usuário." "PostgreSQL" "Database"
+            dbCertificados = container "Banco de Certificados" "Certificados emitidos e códigos." "PostgreSQL" "Database"
 
-            servicos = container "Serviços SOA do EduHub" "Visão unificada dos componentes internos." "APIs REST" {
+            servicos = container "Serviços SOA do EduHub" "Visão unificada dos componentes internos." "TypeScript + Fastify (APIs REST)" {
 
                 group "Serviço de Cursos" {
-                    rotasCursos = component "Rotas REST (Cursos)" "Expõe endpoints de cursos, aulas, matrículas, progresso e feedback." "Controllers REST"
+                    rotasCursos = component "Rotas REST (Cursos)" "Expõe endpoints de cursos, aulas, matrículas, progresso e feedback." "Rotas Fastify + Zod"
                     cursoAulas = component "Serviço de Cursos e Aulas" "Cadastra cursos e aulas (RF01, RF02)." "Serviço de aplicação"
                     matriculas = component "Serviço de Alunos e Matrículas" "Cadastra alunos e garante matrícula única (RF03, RF04)." "Serviço de aplicação"
                     progresso = component "Serviço de Progresso" "Marca aulas concluídas e calcula progresso (RF05, RF06)." "Serviço de aplicação"
                     feedback = component "Serviço de Feedback" "Registra e consulta avaliações (RF07, RF08)." "Serviço de aplicação"
                     orquestrador = component "Orquestrador de Conclusão" "Aciona Ranking e Certificados após salvar progresso." "Serviço de aplicação"
-                    clienteRanking = component "Cliente do Ranking" "Chama Ranking com Retry e Circuit Breaker." "Cliente HTTP" "Resiliencia"
-                    clienteCertificados = component "Cliente de Certificados" "Chama Certificados com Retry e Circuit Breaker." "Cliente HTTP" "Resiliencia"
+                    clienteRanking = component "Cliente do Ranking" "Chama Ranking com Retry e Circuit Breaker." "fetch + Cockatiel" "Resiliencia"
+                    clienteCertificados = component "Cliente de Certificados" "Chama Certificados com Retry e Circuit Breaker." "fetch + Cockatiel" "Resiliencia"
                     pendencias = component "Gerenciador de Pendências" "Guarda chamadas que falharam (RN11)." "Resiliência" "Resiliencia"
                     reprocessador = component "Reprocessador de Pendências" "Reenvia pendências a cada minuto (RF14)." "Agendador" "Resiliencia"
-                    repoCursos = component "Repositório de Cursos" "Persiste dados acadêmicos e pendências." "Persistência"
+                    repoCursos = component "Repositório de Cursos" "Persiste dados acadêmicos e pendências." "Prisma ORM"
                 }
 
                 group "Serviço de Ranking" {
-                    apiRanking = component "API de Ranking" "Expõe endpoints de pontuação e consulta ao ranking." "Controllers REST"
+                    apiRanking = component "API de Ranking" "Expõe endpoints de pontuação e consulta ao ranking." "Rotas Fastify + Zod"
                     gestaoPontos = component "Serviço de Pontuação" "Soma pontos por usuário e ordena o ranking." "Serviço de aplicação"
-                    repoRanking = component "Repositório de Ranking" "Persiste e consulta pontuações." "Persistência"
+                    repoRanking = component "Repositório de Ranking" "Persiste e consulta pontuações." "Prisma ORM"
                 }
 
                 group "Serviço de Certificados" {
-                    apiCertificados = component "API de Certificados" "Expõe emitir, validar e listar certificados (/docs)." "Controllers REST" "Reutilizavel"
+                    apiCertificados = component "API de Certificados" "Expõe emitir, validar e listar certificados (/docs)." "Rotas Fastify + Zod" "Reutilizavel"
                     emissao = component "Emissão de Certificados" "Gera código de verificação e grava certificado (RF11)." "Serviço de aplicação" "Reutilizavel"
                     consulta = component "Consulta e Validação" "Valida pelo código e lista certificados (RF12, RF13)." "Serviço de aplicação" "Reutilizavel"
-                    repoCertificados = component "Repositório de Certificados" "Persiste e consulta certificados." "Persistência" "Reutilizavel"
+                    repoCertificados = component "Repositório de Certificados" "Persiste e consulta certificados." "Prisma ORM" "Reutilizavel"
                 }
             }
         }
@@ -70,8 +70,8 @@ workspace "EduHub - N3 Componentes" "Nível 3: Componentes dos três serviços e
         eduhub.servicos.repoCursos -> eduhub.dbCursos "Lê e grava"
 
         # Integração entre Serviços
-        eduhub.servicos.clienteRanking -> eduhub.servicos.apiRanking "POST /pontos" "REST/JSON"
-        eduhub.servicos.clienteCertificados -> eduhub.servicos.apiCertificados "POST /certificados" "REST/JSON"
+        eduhub.servicos.clienteRanking -> eduhub.servicos.apiRanking "POST /api/v1/points" "REST/JSON"
+        eduhub.servicos.clienteCertificados -> eduhub.servicos.apiCertificados "POST /api/v1/certificates" "REST/JSON"
 
         # Relações - Serviço de Ranking
         eduhub.servicos.apiRanking -> eduhub.servicos.gestaoPontos "Registra/consulta"

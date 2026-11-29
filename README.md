@@ -11,7 +11,7 @@ O sistema é dividido em serviços independentes, cada um com sua API REST docum
 | Serviço | Responsabilidade | Porta |
 |---|---|---|
 | **Acadêmico** | Cursos, aulas, alunos, matrículas, progresso e feedback. Orquestra os demais. | 3001 |
-| **Certificados** ♻️ | Emite e valida certificados para **qualquer** sistema (serviço reutilizável) | 3002 |
+| **Certificados** ♻️ | Emite e valida certificados para **qualquer** sistema (serviço reutilizável) | 3333 |
 | **Ranking** | Soma pontos por usuário e devolve o ranking | 3334 |
 
 ### Padrões de resiliência
@@ -23,11 +23,11 @@ O sistema é dividido em serviços independentes, cada um com sua API REST docum
 
 | Endpoint | O que faz |
 |---|---|
-| `POST /certificados` | Emite um certificado (destinatário, título, descrição, emissor) e devolve o código de verificação |
-| `GET /certificados/{codigo}` | Valida um certificado pelo código |
-| `GET /certificados?destinatario=` | Lista os certificados de uma pessoa |
+| `POST /api/v1/certificates` | Emite um certificado (destinatário, título, descrição, emissor) e devolve o código de verificação |
+| `GET /api/v1/certificates/verify/{code}` | Valida um certificado pelo código |
+| `GET /api/v1/certificates?recipientEmail=` | Lista os certificados de uma pessoa |
 
-Documentação interativa em `http://localhost:3002/docs`.
+Documentação interativa em `http://localhost:3333/docs`.
 
 ## Funcionalidades
 
@@ -44,7 +44,7 @@ Documentação interativa em `http://localhost:3002/docs`.
 
 1. O aluno conclui a última aula na aplicação web.
 2. O Serviço Acadêmico salva o progresso (100%).
-3. O Acadêmico chama o Ranking (`POST /pontos`) e os Certificados (`POST /certificados`), com Retry e Circuit Breaker.
+3. O Acadêmico chama o Ranking (`POST /api/v1/points`) e os Certificados (`POST /api/v1/certificates`), com Retry e Circuit Breaker.
 4. Se algum estiver fora do ar, a chamada fica pendente e é reprocessada depois.
 
 ## Documentação
@@ -54,9 +54,9 @@ Documentação interativa em `http://localhost:3002/docs`.
 - Resumo do projeto: [`docs/EduHub_Projeto.pdf`](docs/EduHub_Projeto.pdf)
 - Divisão das atividades: [`DIVISAO_ATIVIDADES.md`](DIVISAO_ATIVIDADES.md)
 
-## Tecnologias (previstas)
+## Tecnologias
 
-Node.js + Express · SQLite (um banco por serviço) · Swagger · opossum (Circuit Breaker) · HTML + JavaScript
+TypeScript + Fastify · PostgreSQL no Docker + Prisma (um banco por serviço) · Swagger · Cockatiel (Retry + Circuit Breaker) · HTML + JavaScript
 
 ## Estrutura
 
@@ -64,7 +64,7 @@ Node.js + Express · SQLite (um banco por serviço) · Swagger · opossum (Circu
 docs/                     # diagramas, decisões e PDF
 servicos/
   academico/              # Serviço Acadêmico (porta 3001)
-  certificados/           # Serviço de Certificados (porta 3002)
+  certificados/           # Serviço de Certificados (porta 3333)
   ranking/                # Serviço de Ranking (porta 3334)
 web/                      # páginas HTML
 ```

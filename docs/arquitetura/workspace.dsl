@@ -10,27 +10,27 @@ workspace "EduHub - Plataforma de Ensino Online" "E-learning simples no estilo S
 
             web = container "Aplicação Web" "Páginas simples para aluno e instrutor." "HTML + JavaScript" "Browser"
 
-            academico = container "Serviço Acadêmico" "Serviço principal: cursos, aulas, alunos, matrículas, progresso e feedback. Orquestra as chamadas aos outros serviços." "Node.js + Express" {
-                rotas = component "API REST Acadêmica" "Endpoints de cursos, aulas, alunos, matrículas, concluir aula e feedback. Documentada com OpenAPI/Swagger." "Express Router"
-                cursoSvc = component "Serviço de Cursos" "Regras de cursos, aulas e alunos." "JavaScript"
-                progressoSvc = component "Serviço de Progresso" "Registra aula concluída, calcula o % e aciona Ranking e Certificados." "JavaScript"
-                feedbackSvc = component "Serviço de Feedback" "Registra notas e comentários." "JavaScript"
-                repo = component "Repositório" "Acesso ao banco do Serviço Acadêmico." "SQLite driver"
-                clienteCert = component "Cliente de Certificados" "Chama o Serviço de Certificados com Retry (3 tentativas) e Circuit Breaker." "axios + opossum" "Resiliencia"
-                clienteRank = component "Cliente de Ranking" "Chama o Serviço de Ranking com Retry e Circuit Breaker." "axios + opossum" "Resiliencia"
+            academico = container "Serviço Acadêmico" "Serviço principal: cursos, aulas, alunos, matrículas, progresso e feedback. Orquestra as chamadas aos outros serviços." "TypeScript + Fastify" {
+                rotas = component "API REST Acadêmica" "Endpoints de cursos, aulas, alunos, matrículas, concluir aula e feedback. Documentada com OpenAPI/Swagger." "Fastify + Zod"
+                cursoSvc = component "Serviço de Cursos" "Regras de cursos, aulas e alunos." "TypeScript"
+                progressoSvc = component "Serviço de Progresso" "Registra aula concluída, calcula o % e aciona Ranking e Certificados." "TypeScript"
+                feedbackSvc = component "Serviço de Feedback" "Registra notas e comentários." "TypeScript"
+                repo = component "Repositório" "Acesso ao banco do Serviço Acadêmico." "Prisma ORM"
+                clienteCert = component "Cliente de Certificados" "Chama o Serviço de Certificados com Retry (3 tentativas) e Circuit Breaker." "fetch + Cockatiel" "Resiliencia"
+                clienteRank = component "Cliente de Ranking" "Chama o Serviço de Ranking com Retry e Circuit Breaker." "fetch + Cockatiel" "Resiliencia"
                 pendencias = component "Reprocessador de Pendências" "Se um serviço estiver fora, guarda a chamada como pendente e tenta de novo a cada minuto." "setInterval" "Resiliencia"
             }
-            dbAcad = container "Banco Acadêmico" "Cursos, aulas, alunos, matrículas, progresso, feedback e pendências." "SQLite" "Database"
+            dbAcad = container "Banco Acadêmico" "Cursos, aulas, alunos, matrículas, progresso, feedback e pendências." "PostgreSQL" "Database"
 
-            certificados = container "Serviço de Certificados" "Serviço REUTILIZÁVEL e genérico: emite e valida certificados para qualquer sistema (não conhece cursos)." "Node.js + Express" "Reutilizavel" {
-                certApi = component "API REST de Certificados" "POST /certificados, GET /certificados/{codigo}, GET /certificados?destinatario=. Documentada com OpenAPI/Swagger." "Express Router"
-                emissao = component "Serviço de Emissão" "Valida os dados, gera o código de verificação único e registra o certificado." "JavaScript"
-                certRepo = component "Repositório" "Acesso ao banco de certificados." "SQLite driver"
+            certificados = container "Serviço de Certificados" "Serviço REUTILIZÁVEL e genérico: emite e valida certificados para qualquer sistema (não conhece cursos)." "TypeScript + Fastify" "Reutilizavel" {
+                certApi = component "API REST de Certificados" "POST /api/v1/certificates, GET /api/v1/certificates/verify/{code}, GET /api/v1/certificates?recipientEmail=. Documentada com OpenAPI/Swagger." "Fastify + Zod"
+                emissao = component "Serviço de Emissão" "Valida os dados, gera o código de verificação único e registra o certificado." "TypeScript"
+                certRepo = component "Repositório" "Acesso ao banco de certificados." "Prisma ORM"
             }
-            dbCert = container "Banco de Certificados" "Certificados emitidos e códigos de verificação." "SQLite" "Database"
+            dbCert = container "Banco de Certificados" "Certificados emitidos e códigos de verificação." "PostgreSQL" "Database"
 
-            ranking = container "Serviço de Ranking" "Soma pontos por usuário e devolve o ranking." "Node.js + Express"
-            dbRank = container "Banco de Ranking" "Pontuação por usuário." "SQLite" "Database"
+            ranking = container "Serviço de Ranking" "Soma pontos por usuário e devolve o ranking." "TypeScript + Fastify"
+            dbRank = container "Banco de Ranking" "Pontuação por usuário." "PostgreSQL" "Database"
         }
 
         # Contexto / containers
@@ -53,8 +53,8 @@ workspace "EduHub - Plataforma de Ensino Online" "E-learning simples no estilo S
         eduhub.academico.clienteRank -> eduhub.academico.pendencias "Registra pendência se falhar"
         eduhub.academico.pendencias -> eduhub.academico.repo "Lê e grava pendências"
         eduhub.academico.repo -> eduhub.dbAcad "Lê e grava" "SQL"
-        eduhub.academico.clienteCert -> eduhub.certificados.certApi "POST /certificados" "REST/JSON"
-        eduhub.academico.clienteRank -> eduhub.ranking "POST /pontos" "REST/JSON"
+        eduhub.academico.clienteCert -> eduhub.certificados.certApi "POST /api/v1/certificates" "REST/JSON"
+        eduhub.academico.clienteRank -> eduhub.ranking "POST /api/v1/points" "REST/JSON"
 
         # Dentro do Serviço de Certificados
         eduhub.certificados.certApi -> eduhub.certificados.emissao "Usa"
@@ -88,8 +88,8 @@ workspace "EduHub - Plataforma de Ensino Online" "E-learning simples no estilo S
         dynamic eduhub "FluxoPrincipal" "Aluno conclui a última aula do curso" {
             eduhub.web -> eduhub.academico "POST /matriculas/{id}/aulas/{aulaId}/concluir"
             eduhub.academico -> eduhub.dbAcad "Salva progresso (100%)"
-            eduhub.academico -> eduhub.ranking "POST /pontos (+10) com Retry/Circuit Breaker"
-            eduhub.academico -> eduhub.certificados "POST /certificados com Retry/Circuit Breaker"
+            eduhub.academico -> eduhub.ranking "POST /api/v1/points (+10) com Retry/Circuit Breaker"
+            eduhub.academico -> eduhub.certificados "POST /api/v1/certificates com Retry/Circuit Breaker"
             eduhub.certificados -> eduhub.dbCert "Grava certificado com código de verificação"
             autoLayout lr
         }

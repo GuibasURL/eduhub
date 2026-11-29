@@ -10,13 +10,13 @@ workspace "EduHub - N2 Containers" "Nível 2: aplicação web, serviços e um ba
 
         eduhub = softwareSystem "EduHub" "Plataforma de ensino online dividida em serviços independentes (SOA)." {
             web = container "Aplicação Web" "Interface para instrutores e alunos. Consome as APIs dos três serviços." "HTML + JavaScript" "WebApp"
-            cursos = container "Serviço de Cursos" "Cursos, aulas, alunos, matrículas, progresso e feedback. Aciona pontuação e emissão de certificado." "API REST (HTTP/JSON) + OpenAPI" "Servico"
-            ranking = container "Serviço de Ranking" "Soma pontos por usuário e devolve o ranking." "API REST (HTTP/JSON) + OpenAPI" "Servico"
-            certificados = container "Serviço de Certificados" "Reutilizável. Emite, valida e lista certificados; não conhece cursos." "API REST (HTTP/JSON) + OpenAPI (/docs)" "Reutilizavel"
+            cursos = container "Serviço de Cursos" "Cursos, aulas, alunos, matrículas, progresso e feedback. Aciona pontuação e emissão de certificado." "TypeScript + Fastify, API REST + OpenAPI" "Servico"
+            ranking = container "Serviço de Ranking" "Soma pontos por usuário e devolve o ranking." "TypeScript + Fastify, API REST + OpenAPI" "Servico"
+            certificados = container "Serviço de Certificados" "Reutilizável. Emite, valida e lista certificados; não conhece cursos." "TypeScript + Fastify, API REST + OpenAPI (/docs)" "Reutilizavel"
 
-            dbCursos = container "Banco de Cursos" "Cursos, aulas, alunos, matrículas, progresso, feedback e pendências." "A definir" "Database"
-            dbRanking = container "Banco de Ranking" "Pontos por usuário." "A definir" "Database"
-            dbCertificados = container "Banco de Certificados" "Certificados emitidos e códigos de verificação." "A definir" "Database"
+            dbCursos = container "Banco de Cursos" "Cursos, aulas, alunos, matrículas, progresso, feedback e pendências." "PostgreSQL" "Database"
+            dbRanking = container "Banco de Ranking" "Pontos por usuário." "PostgreSQL" "Database"
+            dbCertificados = container "Banco de Certificados" "Certificados emitidos e códigos de verificação." "PostgreSQL" "Database"
         }
 
         instrutor -> eduhub.web "Usa" "HTTPS"

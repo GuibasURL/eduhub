@@ -9,4 +9,5 @@
 | 5 | Serviço de Certificados **genérico** | Não conhece cursos: recebe destinatário, título e emissor. Assim serve para qualquer sistema. |
 | 6 | **Retry + Circuit Breaker + pendências** | Falha em um serviço secundário não derruba o fluxo principal. |
 | 7 | **Sem ESB/API Gateway** | Para 3 serviços, um barramento só adicionaria complexidade. |
-| 8 | **SQLite** | Um arquivo por serviço, sem instalar servidor. |
+| 8 | **PostgreSQL (Docker) + Prisma** | Um banco por serviço, cada um em seu container; o Docker dispensa instalar o PostgreSQL na máquina. |
+| 9 | **TypeScript + Fastify + Cockatiel** | Mesma stack nos três serviços; Fastify + Zod gera o Swagger em `/docs` e o Cockatiel implementa Retry e Circuit Breaker. |
