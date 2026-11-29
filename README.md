@@ -12,7 +12,7 @@ O sistema é dividido em serviços independentes, cada um com sua API REST docum
 |---|---|---|
 | **Acadêmico** | Cursos, aulas, alunos, matrículas, progresso e feedback. Orquestra os demais. | 3001 |
 | **Certificados** ♻️ | Emite e valida certificados para **qualquer** sistema (serviço reutilizável) | 3002 |
-| **Ranking** | Soma pontos por usuário e devolve o ranking | 3003 |
+| **Ranking** | Soma pontos por usuário e devolve o ranking | 3334 |
 
 ### Padrões de resiliência
 - **Retry:** até 3 tentativas nas chamadas do Acadêmico para Certificados e Ranking.
@@ -65,9 +65,14 @@ docs/                     # diagramas, decisões e PDF
 servicos/
   academico/              # Serviço Acadêmico (porta 3001)
   certificados/           # Serviço de Certificados (porta 3002)
-  ranking/                # Serviço de Ranking (porta 3003)
+  ranking/                # Serviço de Ranking (porta 3334)
 web/                      # páginas HTML
 ```
+
+## Repositórios:
+**Certificados:** [Serviço de Certificados](https://github.com/Paulo-Sergio-Oliveira/certificate-service)
+
+**Ranking:** [Serviço de Ranking](https://github.com/Randson-Silva/ranking-service)
 
 ## Equipe
 
@@ -76,5 +81,5 @@ web/                      # páginas HTML
 | Guilherme Sousa Barbosa | 565684 |
 | Edivar Cruz Carvalho Filho | 565857 |
 | João Gabriel Costa Leandro | 569466 |
-| Paulo Sérgio Vieira de Oliveira | 566589 |
+| Paulo Sergio Vieira de Oliveira | 566589 |
 | Randson da Silva Alves | 568002 |
