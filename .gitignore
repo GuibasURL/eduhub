@@ -1,0 +1,14 @@
+# Dependências
+node_modules/
+
+# Bancos SQLite gerados localmente (cada serviço cria o seu)
+*.sqlite
+*.db
+
+# Variáveis de ambiente
+.env
+
+# Logs e arquivos do sistema
+*.log
+.DS_Store
+Thumbs.db
