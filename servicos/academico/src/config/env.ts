@@ -1,4 +1,4 @@
-// Lê e valida as variáveis de ambiente (.env). Se faltar algo, o serviço nem sobe.
+// lê o .env (se faltar algo, o serviço não sobe)
 import 'dotenv/config';
 import { z } from 'zod';
 

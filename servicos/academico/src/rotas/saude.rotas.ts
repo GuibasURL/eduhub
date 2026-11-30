@@ -1,4 +1,4 @@
-// Rota de saúde: mostra se o serviço está no ar e se o Banco Acadêmico responde.
+// health check: serviço e banco no ar?
 import { FastifyInstance } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';

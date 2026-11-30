@@ -1,4 +1,4 @@
-// Monta a aplicação Fastify: CORS, Swagger (/docs) e registro das rotas.
+// monta o app: cors, swagger (/docs) e rotas
 import cors from '@fastify/cors';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
@@ -11,13 +11,14 @@ import {
 } from 'fastify-type-provider-zod';
 import { alunosRotas } from './rotas/alunos.rotas';
 import { cursosRotas } from './rotas/cursos.rotas';
+import { progressoRotas } from './rotas/progresso.rotas';
 import { saudeRotas } from './rotas/saude.rotas';
 import { ErroNegocio } from './servicos/erros';
 
 export function buildApp() {
   const app = Fastify({ logger: true });
 
-  // Zod valida as entradas e gera o schema do Swagger
+  // zod valida o que chega e gera o swagger
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
@@ -37,18 +38,24 @@ export function buildApp() {
 
   app.register(swaggerUi, { routePrefix: '/docs' });
 
-  // Rotas (API REST Acadêmica)
+  // rotas
   app.register(saudeRotas);
   app.register(cursosRotas);
   app.register(alunosRotas);
+  app.register(progressoRotas);
 
-  // Transforma erros em respostas HTTP no formato { error, message }
+  // todo erro sai como { error, message }
   app.setErrorHandler((error, _request, reply) => {
     if (error instanceof ErroNegocio) {
       return reply.status(error.status).send({ error: error.codigo, message: error.message });
     }
     if (hasZodFastifySchemaValidationErrors(error)) {
       return reply.status(400).send({ error: 'DADOS_INVALIDOS', message: error.message });
+    }
+    // erros do próprio fastify (ex: json mal formado) mantêm o status deles
+    const status = (error as { statusCode?: number }).statusCode;
+    if (status && status < 500) {
+      return reply.status(status).send({ error: 'REQUISICAO_INVALIDA', message: (error as Error).message });
     }
     app.log.error(error);
     return reply.status(500).send({ error: 'ERRO_INTERNO', message: 'Erro inesperado no Serviço Acadêmico.' });

@@ -1,4 +1,4 @@
-// Formatos (Zod) das respostas da API. Usados na validação e no Swagger.
+// formatos das respostas (validação e swagger)
 import { z } from 'zod';
 
 export const erroSchema = z.object({
@@ -41,5 +41,5 @@ export const matriculaSchema = z.object({
   criadoEm: z.date(),
 });
 
-// Parâmetro ":id" das URLs
+// o :id das urls
 export const idParamSchema = z.object({ id: z.string().uuid() });

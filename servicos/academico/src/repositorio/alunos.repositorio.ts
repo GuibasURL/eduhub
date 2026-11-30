@@ -1,4 +1,4 @@
-// Repositório: acesso à tabela de alunos no Banco Acadêmico.
+// acesso à tabela de alunos
 import { prisma } from './prisma';
 
 export const alunosRepositorio = {

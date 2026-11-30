@@ -1,4 +1,4 @@
-// Repositório: único ponto de acesso ao Banco Acadêmico (PostgreSQL via Prisma).
+// conexão com o banco (postgres via prisma)
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client';
 import { env } from '../config/env';

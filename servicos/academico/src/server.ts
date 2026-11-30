@@ -1,4 +1,4 @@
-// Ponto de entrada: sobe a API na porta configurada (padrão 3001).
+// sobe a api (porta 3001)
 import { buildApp } from './app';
 import { env } from './config/env';
 import { prisma } from './repositorio/prisma';
@@ -6,7 +6,7 @@ import { prisma } from './repositorio/prisma';
 async function start() {
   const app = buildApp();
 
-  // Encerra com elegância (fecha HTTP e conexão com o banco)
+  // fecha o servidor e o banco ao parar
   const shutdown = async (signal: string) => {
     app.log.info(`Recebido ${signal}. Encerrando Serviço Acadêmico...`);
     await app.close();

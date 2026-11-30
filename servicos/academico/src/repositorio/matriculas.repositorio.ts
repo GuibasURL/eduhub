@@ -1,4 +1,4 @@
-// Repositório: acesso à tabela de matrículas no Banco Acadêmico.
+// acesso à tabela de matrículas
 import { prisma } from './prisma';
 
 export const matriculasRepositorio = {

@@ -1,4 +1,4 @@
-// Repositório: acesso às tabelas de cursos e aulas no Banco Acadêmico.
+// acesso às tabelas de cursos e aulas
 import { prisma } from './prisma';
 
 export const cursosRepositorio = {
@@ -10,7 +10,7 @@ export const cursosRepositorio = {
     return prisma.curso.findMany({ orderBy: { criadoEm: 'asc' } });
   },
 
-  // Curso com as aulas em ordem
+  // curso com as aulas em ordem
   buscarComAulas(id: string) {
     return prisma.curso.findUnique({
       where: { id },
@@ -22,7 +22,7 @@ export const cursosRepositorio = {
     return prisma.curso.findUnique({ where: { id }, select: { id: true } });
   },
 
-  // Maior "ordem" já usada no curso (para numerar a próxima aula)
+  // maior ordem usada no curso, pra numerar a próxima aula
   async maiorOrdemDeAula(cursoId: string) {
     const r = await prisma.aula.aggregate({ where: { cursoId }, _max: { ordem: true } });
     return r._max.ordem ?? 0;

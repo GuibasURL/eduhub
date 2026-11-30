@@ -1,4 +1,4 @@
-// API REST Acadêmica: cursos e aulas (RF01, RF02). Perfil: Instrutor.
+// rotas de cursos e aulas
 import { FastifyInstance } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
@@ -8,7 +8,7 @@ import { aulaSchema, cursoComAulasSchema, cursoSchema, erroSchema, idParamSchema
 export async function cursosRotas(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
 
-  // RF01: cadastrar curso
+  // RF01
   api.post(
     '/api/v1/cursos',
     {
@@ -55,7 +55,7 @@ export async function cursosRotas(app: FastifyInstance) {
     async (request) => cursosServico.buscarCurso(request.params.id)
   );
 
-  // RF02: cadastrar aula em um curso existente
+  // RF02
   api.post(
     '/api/v1/cursos/:id/aulas',
     {
@@ -65,7 +65,7 @@ export async function cursosRotas(app: FastifyInstance) {
         params: idParamSchema,
         body: z.object({
           titulo: z.string().min(2),
-          ordem: z.number().int().positive().optional(), // se não vier, vai para o final
+          ordem: z.number().int().positive().optional(), // se não mandar, vai pro final
         }),
         response: { 201: aulaSchema, 404: erroSchema },
       },

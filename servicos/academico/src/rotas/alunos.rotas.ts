@@ -1,4 +1,4 @@
-// API REST Acadêmica: alunos e matrículas (RF03, RF04). Perfil: Aluno.
+// rotas de alunos e matrículas
 import { FastifyInstance } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
@@ -8,7 +8,7 @@ import { alunoSchema, erroSchema, matriculaSchema } from './esquemas';
 export async function alunosRotas(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
 
-  // RF03: cadastrar aluno
+  // RF03
   api.post(
     '/api/v1/alunos',
     {
@@ -17,7 +17,7 @@ export async function alunosRotas(app: FastifyInstance) {
         summary: 'Cadastra um aluno (RF03)',
         body: z.object({
           nome: z.string().min(2),
-          email: z.string().email(), // vira o destinatário do certificado
+          email: z.string().email(), // usado no certificado
         }),
         response: { 201: alunoSchema, 409: erroSchema },
       },
@@ -40,7 +40,7 @@ export async function alunosRotas(app: FastifyInstance) {
     async () => cursosServico.listarAlunos()
   );
 
-  // RF04: matricular aluno em curso (RN05: sem matrícula duplicada)
+  // RF04 (RN05: não deixa matricular duas vezes)
   api.post(
     '/api/v1/matriculas',
     {
