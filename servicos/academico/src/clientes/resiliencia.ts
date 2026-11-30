@@ -10,8 +10,20 @@ import {
   wrap,
 } from 'cockatiel';
 
-// não adianta repetir se o circuito já está aberto
-const falhas = handleWhen((err) => !(err instanceof BrokenCircuitError));
+// erro com o status http da resposta
+export class ErroHttp extends Error {
+  constructor(public readonly status: number, mensagem: string) {
+    super(mensagem);
+  }
+}
+
+// só conta como falha o que é problema do outro serviço (fora do ar, timeout, 5xx).
+// 4xx (ex: 400, 409) é o serviço respondendo "não": repetir não muda nada.
+// e se o circuito já está aberto, também não adianta repetir
+const falhas = handleWhen(
+  (err) =>
+    !(err instanceof BrokenCircuitError) && !(err instanceof ErroHttp && err.status < 500)
+);
 
 export function criarPolitica(nome: string) {
   // RN09: 3 tentativas no total (1 + 2 repetições), esperando cada vez mais
@@ -37,17 +49,24 @@ export function criarPolitica(nome: string) {
   };
 }
 
-// POST com json e timeout de 3s. Se não vier 2xx, lança erro
-export async function postJson(url: string, corpo: unknown) {
-  const resposta = await fetch(url, {
+// faz a requisição com timeout de 3s. Se não vier 2xx, lança ErroHttp
+async function requisicao(url: string, opcoes: RequestInit = {}) {
+  const resposta = await fetch(url, { ...opcoes, signal: AbortSignal.timeout(3000) });
+  const dados = await resposta.json().catch(() => null);
+  if (!resposta.ok) {
+    throw new ErroHttp(resposta.status, `HTTP ${resposta.status}: ${JSON.stringify(dados)}`);
+  }
+  return dados;
+}
+
+export function postJson(url: string, corpo: unknown) {
+  return requisicao(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(corpo),
-    signal: AbortSignal.timeout(3000),
   });
-  const dados = await resposta.json().catch(() => null);
-  if (!resposta.ok) {
-    throw new Error(`HTTP ${resposta.status}: ${JSON.stringify(dados)}`);
-  }
-  return dados;
+}
+
+export function getJson(url: string) {
+  return requisicao(url);
 }
