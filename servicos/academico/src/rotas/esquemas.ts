@@ -13,11 +13,18 @@ export const aulaSchema = z.object({
   ordem: z.number().int(),
 });
 
+export const instrutorSchema = z.object({
+  id: z.string(),
+  nome: z.string(),
+  email: z.string(),
+  criadoEm: z.date(),
+});
+
 export const cursoSchema = z.object({
   id: z.string(),
+  instrutorId: z.string(),
   titulo: z.string(),
   descricao: z.string(),
-  instrutor: z.string(),
   cargaHoraria: z.number().int().nullable(),
   criadoEm: z.date(),
 });

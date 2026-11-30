@@ -1,8 +1,11 @@
 // acesso às tabelas de cursos e aulas
 import { prisma } from './prisma';
 
+type DadosCurso = { titulo?: string; descricao?: string; cargaHoraria?: number };
+type DadosAula = { titulo?: string; ordem?: number };
+
 export const cursosRepositorio = {
-  criar(dados: { titulo: string; descricao: string; instrutor: string; cargaHoraria?: number }) {
+  criar(dados: { instrutorId: string; titulo: string; descricao: string; cargaHoraria?: number }) {
     return prisma.curso.create({ data: dados });
   },
 
@@ -18,8 +21,28 @@ export const cursosRepositorio = {
     });
   },
 
+  buscarPorId(id: string) {
+    return prisma.curso.findUnique({ where: { id } });
+  },
+
   existe(id: string) {
     return prisma.curso.findUnique({ where: { id }, select: { id: true } });
+  },
+
+  atualizar(id: string, dados: DadosCurso) {
+    return prisma.curso.update({ where: { id }, data: dados });
+  },
+
+  // RN14: algum aluno já fez todas as aulas desse curso?
+  async alguemConcluiu(cursoId: string) {
+    const totalAulas = await prisma.aula.count({ where: { cursoId } });
+    if (totalAulas === 0) return false;
+
+    const matriculas = await prisma.matricula.findMany({
+      where: { cursoId },
+      select: { _count: { select: { aulasConcluidas: true } } },
+    });
+    return matriculas.some((m) => m._count.aulasConcluidas >= totalAulas);
   },
 
   // maior ordem usada no curso, pra numerar a próxima aula
@@ -30,5 +53,13 @@ export const cursosRepositorio = {
 
   criarAula(dados: { cursoId: string; titulo: string; ordem: number }) {
     return prisma.aula.create({ data: dados });
+  },
+
+  buscarAula(id: string) {
+    return prisma.aula.findUnique({ where: { id } });
+  },
+
+  atualizarAula(id: string, dados: DadosAula) {
+    return prisma.aula.update({ where: { id }, data: dados });
   },
 };

@@ -12,6 +12,7 @@ import {
 import { alunosRotas } from './rotas/alunos.rotas';
 import { cursosRotas } from './rotas/cursos.rotas';
 import { feedbackRotas } from './rotas/feedback.rotas';
+import { instrutoresRotas } from './rotas/instrutores.rotas';
 import { pendenciasRotas } from './rotas/pendencias.rotas';
 import { progressoRotas } from './rotas/progresso.rotas';
 import { saudeRotas } from './rotas/saude.rotas';
@@ -42,6 +43,7 @@ export function buildApp() {
 
   // rotas
   app.register(saudeRotas);
+  app.register(instrutoresRotas);
   app.register(cursosRotas);
   app.register(alunosRotas);
   app.register(progressoRotas);

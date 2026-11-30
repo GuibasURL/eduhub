@@ -21,14 +21,27 @@ model Aluno {
   @@map("alunos")
 }
 
+// autor dos cursos (sem login; autenticação fora do escopo)
+model Instrutor {
+  id       String   @id @default(uuid())
+  nome     String
+  email    String   @unique
+  criadoEm DateTime @default(now()) @map("criado_em")
+
+  cursos Curso[]
+
+  @@map("instrutores")
+}
+
 model Curso {
   id           String   @id @default(uuid())
+  instrutorId  String   @map("instrutor_id") // dono do curso
   titulo       String
   descricao    String
-  instrutor    String // nome do instrutor (sem login; autenticação fora do escopo)
   cargaHoraria Int?     @map("carga_horaria")
   criadoEm     DateTime @default(now()) @map("criado_em")
 
+  instrutor  Instrutor   @relation(fields: [instrutorId], references: [id])
   aulas      Aula[]
   matriculas Matricula[]
 

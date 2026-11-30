@@ -4,7 +4,7 @@ workspace "EduHub - Plataforma de Ensino Online" "E-learning simples no estilo S
 
     model {
         aluno = person "Aluno" "Se matricula em cursos, conclui aulas, vê o progresso, o ranking e os certificados, e dá feedback."
-        instrutor = person "Instrutor" "Cadastra cursos e aulas."
+        instrutor = person "Instrutor" "Cadastra e altera os próprios cursos e aulas (só antes de algum aluno concluir)."
 
         eduhub = softwareSystem "EduHub" "Cadastro de cursos, aulas e alunos, com progresso e feedback, composto por serviços independentes." {
 
@@ -12,7 +12,7 @@ workspace "EduHub - Plataforma de Ensino Online" "E-learning simples no estilo S
 
             academico = container "Serviço Acadêmico" "Serviço principal: cursos, aulas, alunos, matrículas, progresso e feedback. Orquestra as chamadas aos outros serviços." "TypeScript + Fastify" {
                 rotas = component "API REST Acadêmica" "Endpoints de cursos, aulas, alunos, matrículas, concluir aula e feedback. Documentada com OpenAPI/Swagger." "Fastify + Zod"
-                cursoSvc = component "Serviço de Cursos" "Regras de cursos, aulas e alunos." "TypeScript"
+                cursoSvc = component "Serviço de Cursos" "Regras de instrutores, cursos, aulas e alunos (inclui RN14)." "TypeScript"
                 progressoSvc = component "Serviço de Progresso" "Registra aula concluída, calcula o % e aciona Ranking e Certificados." "TypeScript"
                 feedbackSvc = component "Serviço de Feedback" "Registra notas e comentários." "TypeScript"
                 repo = component "Repositório" "Acesso ao banco do Serviço Acadêmico." "Prisma ORM"

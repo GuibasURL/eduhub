@@ -33,7 +33,9 @@ Documentação interativa em `http://localhost:3333/docs`.
 
 | Serviço | Funcionalidade | Quem usa |
 |---|---|---|
+| Acadêmico | Cadastrar instrutor | Instrutor |
 | Acadêmico | Cadastrar cursos e aulas | Instrutor |
+| Acadêmico | Alterar os próprios cursos e aulas, só enquanto nenhum aluno concluiu o curso (RN14) | Instrutor |
 | Acadêmico | Cadastrar aluno e matricular em curso | Aluno |
 | Acadêmico | Marcar aula como concluída e ver o % de progresso | Aluno |
 | Acadêmico | Dar feedback (nota 1–5 + comentário) | Aluno |
