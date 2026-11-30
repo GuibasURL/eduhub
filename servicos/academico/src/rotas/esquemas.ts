@@ -1,0 +1,45 @@
+// Formatos (Zod) das respostas da API. Usados na validação e no Swagger.
+import { z } from 'zod';
+
+export const erroSchema = z.object({
+  error: z.string(),
+  message: z.string(),
+});
+
+export const aulaSchema = z.object({
+  id: z.string(),
+  cursoId: z.string(),
+  titulo: z.string(),
+  ordem: z.number().int(),
+});
+
+export const cursoSchema = z.object({
+  id: z.string(),
+  titulo: z.string(),
+  descricao: z.string(),
+  instrutor: z.string(),
+  cargaHoraria: z.number().int().nullable(),
+  criadoEm: z.date(),
+});
+
+export const cursoComAulasSchema = cursoSchema.extend({
+  aulas: z.array(aulaSchema),
+});
+
+export const alunoSchema = z.object({
+  id: z.string(),
+  nome: z.string(),
+  email: z.string(),
+  criadoEm: z.date(),
+});
+
+export const matriculaSchema = z.object({
+  id: z.string(),
+  alunoId: z.string(),
+  cursoId: z.string(),
+  codigoCertificado: z.string().nullable(),
+  criadoEm: z.date(),
+});
+
+// Parâmetro ":id" das URLs
+export const idParamSchema = z.object({ id: z.string().uuid() });
