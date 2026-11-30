@@ -1,5 +1,9 @@
 // concluir aula (RF05) e consultar progresso (RF06)
+import { emitirCertificado } from '../clientes/certificados.cliente';
+import { adicionarPontos } from '../clientes/ranking.cliente';
+import { env } from '../config/env';
 import { alunosRepositorio } from '../repositorio/alunos.repositorio';
+import { matriculasRepositorio } from '../repositorio/matriculas.repositorio';
 import { progressoRepositorio } from '../repositorio/progresso.repositorio';
 import { ErroNegocio } from './erros';
 
@@ -34,7 +38,34 @@ export const progressoServico = {
     const total = matricula.curso._count.aulas;
     const percentual = calcularPercentual(concluidas, total);
 
-    // TODO: próxima parte -> chamar Ranking (+10 pontos) e, se chegou a 100%, Certificados
+    const aluno = matricula.aluno;
+
+    // RF09: +10 pontos no ranking por aula
+    const ranking = await adicionarPontos({
+      userId: aluno.id,
+      userName: aluno.nome,
+      referenceId: aulaId,
+      points: env.PONTOS_POR_AULA,
+    });
+
+    // RN03: certificado só quando chega a 100% (e se ainda não tiver um)
+    let certificado: 'EMITIDO' | 'PENDENTE' | 'NAO_SE_APLICA' = 'NAO_SE_APLICA';
+    let codigoCertificado = matricula.codigoCertificado;
+    if (percentual === 100 && !codigoCertificado) {
+      const r = await emitirCertificado(matriculaId, {
+        recipientName: aluno.nome,
+        recipientEmail: aluno.email,
+        activityTitle: matricula.curso.titulo,
+        activityType: 'COURSE',
+        issuerName: 'EduHub',
+        workloadHours: matricula.curso.cargaHoraria ?? undefined,
+      });
+      certificado = r.status;
+      if (r.codigo) {
+        codigoCertificado = r.codigo;
+        await matriculasRepositorio.salvarCodigoCertificado(matriculaId, r.codigo);
+      }
+    }
 
     return {
       matriculaId,
@@ -43,6 +74,9 @@ export const progressoServico = {
       totalAulas: total,
       percentual,
       cursoConcluido: percentual === 100,
+      ranking, // ENVIADO ou PENDENTE
+      certificado, // EMITIDO, PENDENTE ou NAO_SE_APLICA
+      codigoCertificado,
     };
   },
 

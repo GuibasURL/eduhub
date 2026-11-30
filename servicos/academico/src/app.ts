@@ -11,6 +11,7 @@ import {
 } from 'fastify-type-provider-zod';
 import { alunosRotas } from './rotas/alunos.rotas';
 import { cursosRotas } from './rotas/cursos.rotas';
+import { pendenciasRotas } from './rotas/pendencias.rotas';
 import { progressoRotas } from './rotas/progresso.rotas';
 import { saudeRotas } from './rotas/saude.rotas';
 import { ErroNegocio } from './servicos/erros';
@@ -43,6 +44,7 @@ export function buildApp() {
   app.register(cursosRotas);
   app.register(alunosRotas);
   app.register(progressoRotas);
+  app.register(pendenciasRotas);
 
   // todo erro sai como { error, message }
   app.setErrorHandler((error, _request, reply) => {

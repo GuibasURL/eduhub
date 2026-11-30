@@ -12,6 +12,9 @@ const conclusaoSchema = z.object({
   totalAulas: z.number().int(),
   percentual: z.number().int(),
   cursoConcluido: z.boolean(),
+  ranking: z.enum(['ENVIADO', 'PENDENTE']),
+  certificado: z.enum(['EMITIDO', 'PENDENTE', 'NAO_SE_APLICA']),
+  codigoCertificado: z.string().nullable(),
 });
 
 const progressoCursoSchema = z.object({
