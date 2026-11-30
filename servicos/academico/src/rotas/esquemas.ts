@@ -41,5 +41,15 @@ export const matriculaSchema = z.object({
   criadoEm: z.date(),
 });
 
+export const feedbackSchema = z.object({
+  id: z.string(),
+  matriculaId: z.string(),
+  alunoId: z.string(),
+  alunoNome: z.string(),
+  nota: z.number().int(),
+  comentario: z.string(),
+  criadoEm: z.date(),
+});
+
 // o :id das urls
 export const idParamSchema = z.object({ id: z.string().uuid() });
