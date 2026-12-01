@@ -3,29 +3,9 @@ import { FastifyInstance } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { progressoServico } from '../servicos/progresso.servico';
-import { erroSchema, idParamSchema } from './esquemas';
+import { erroSchema, idParamSchema, conclusaoSchema, progressoCursoSchema } from './esquemas';
 
-const conclusaoSchema = z.object({
-  matriculaId: z.string(),
-  aulaId: z.string(),
-  aulasConcluidas: z.number().int(),
-  totalAulas: z.number().int(),
-  percentual: z.number().int(),
-  cursoConcluido: z.boolean(),
-  ranking: z.enum(['ENVIADO', 'PENDENTE']),
-  certificado: z.enum(['EMITIDO', 'PENDENTE', 'NAO_SE_APLICA']),
-  codigoCertificado: z.string().nullable(),
-});
 
-const progressoCursoSchema = z.object({
-  matriculaId: z.string(),
-  cursoId: z.string(),
-  curso: z.string(),
-  aulasConcluidas: z.number().int(),
-  totalAulas: z.number().int(),
-  percentual: z.number().int(),
-  codigoCertificado: z.string().nullable(),
-});
 
 export async function progressoRotas(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
@@ -59,5 +39,17 @@ export async function progressoRotas(app: FastifyInstance) {
       },
     },
     async (request) => progressoServico.progressoDoAluno(request.params.id)
+  );
+
+  api.get(
+    '/api/v1/alunos/:id/progressoCurso',
+    {
+      schema: {
+        tags: ['Progressos'],
+        sumary: [' Mostra o progresso de todos os alunos e seus cursos '],
+        response: { 200: z.array(), 404: erroSchema }
+      },
+    },
+    async (request) => progressoServico.
   );
 }

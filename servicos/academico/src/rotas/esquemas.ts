@@ -64,5 +64,34 @@ export const feedbackSchema = z.object({
   criadoEm: z.date(),
 });
 
+export const conclusaoSchema = z.object({
+  matriculaId: z.string(),
+  aulaId: z.string(),
+  aulasConcluidas: z.number().int(),
+  totalAulas: z.number().int(),
+  percentual: z.number().int(),
+  cursoConcluido: z.boolean(),
+  ranking: z.enum(['ENVIADO', 'PENDENTE']),
+  certificado: z.enum(['EMITIDO', 'PENDENTE', 'NAO_SE_APLICA']),
+  codigoCertificado: z.string().nullable(),
+});
+
+export const progressoCursoSchema = z.object({
+  matriculaId: z.string(),
+  // alunoId: z.string(),
+  // nome: z.string(),
+  cursoId: z.string(),
+  curso: z.string(),
+  aulasConcluidas: z.number().int(),
+  totalAulas: z.number().int(),
+  percentual: z.number().int(),
+  codigoCertificado: z.string().nullable(),
+});
+
+
+export const progressoCursoSchemaGeral = progressoCursoSchema.extend({
+
+})
+
 // o :id das urls
 export const idParamSchema = z.object({ id: z.string().uuid() });
