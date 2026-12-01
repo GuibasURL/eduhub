@@ -40,16 +40,4 @@ export async function progressoRotas(app: FastifyInstance) {
     },
     async (request) => progressoServico.progressoDoAluno(request.params.id)
   );
-
-  api.get(
-    '/api/v1/alunos/:id/progressoCurso',
-    {
-      schema: {
-        tags: ['Progressos'],
-        sumary: [' Mostra o progresso de todos os alunos e seus cursos '],
-        response: { 200: z.array(), 404: erroSchema }
-      },
-    },
-    async (request) => progressoServico.
-  );
 }
