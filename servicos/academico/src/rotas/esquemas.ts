@@ -33,12 +33,6 @@ export const cursoComAulasSchema = cursoSchema.extend({
   aulas: z.array(aulaSchema),
 });
 
-export const alunoSchema = z.object({
-  id: z.string(),
-  nome: z.string(),
-  email: z.string(),
-  criadoEm: z.date(),
-});
 
 export const matriculaSchema = z.object({
   id: z.string(),
@@ -47,6 +41,18 @@ export const matriculaSchema = z.object({
   codigoCertificado: z.string().nullable(),
   criadoEm: z.date(),
 });
+
+export const alunoSchema = z.object({
+  id: z.string(),
+  nome: z.string(),
+  email: z.string(),
+  criadoEm: z.date(),
+});
+
+export const alunoComMatriculasSchema = alunoSchema.extend({
+      matriculas: z.array(matriculaSchema),
+    });
+
 
 export const feedbackSchema = z.object({
   id: z.string(),

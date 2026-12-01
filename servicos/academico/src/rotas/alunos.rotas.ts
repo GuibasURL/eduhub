@@ -3,7 +3,7 @@ import { FastifyInstance } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { cursosServico } from '../servicos/cursos.servico';
-import { alunoSchema, erroSchema, matriculaSchema } from './esquemas';
+import { alunoSchema, erroSchema, matriculaSchema, alunoComMatriculasSchema } from './esquemas';
 
 export async function alunosRotas(app: FastifyInstance) {
   const api = app.withTypeProvider<ZodTypeProvider>();
@@ -34,7 +34,7 @@ export async function alunosRotas(app: FastifyInstance) {
       schema: {
         tags: ['Alunos e matrículas'],
         summary: 'Lista os alunos',
-        response: { 200: z.array(alunoSchema) },
+        response: { 200: z.array(alunoComMatriculasSchema) },
       },
     },
     async () => cursosServico.listarAlunos()

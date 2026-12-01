@@ -10,7 +10,7 @@ export const cursosRepositorio = {
   },
 
   listar() {
-    return prisma.curso.findMany({ orderBy: { criadoEm: 'asc' } });
+    return prisma.curso.findMany({ orderBy: { criadoEm: 'asc' }, include: { aulas: { orderBy: { ordem: 'asc' } } } });
   },
 
   // curso com as aulas em ordem

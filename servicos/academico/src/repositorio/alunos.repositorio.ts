@@ -7,7 +7,7 @@ export const alunosRepositorio = {
   },
 
   listar() {
-    return prisma.aluno.findMany({ orderBy: { criadoEm: 'asc' } });
+    return prisma.aluno.findMany({ orderBy: { criadoEm: 'asc' }, include: { matriculas: { orderBy: { criadoEm: 'asc' } } } });
   },
 
   buscarPorId(id: string) {

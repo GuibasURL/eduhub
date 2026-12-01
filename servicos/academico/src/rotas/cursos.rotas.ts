@@ -36,7 +36,7 @@ export async function cursosRotas(app: FastifyInstance) {
       schema: {
         tags: ['Cursos e aulas'],
         summary: 'Lista os cursos',
-        response: { 200: z.array(cursoSchema) },
+        response: { 200: z.array(cursoComAulasSchema) },
       },
     },
     async () => cursosServico.listarCursos()
